@@ -1,0 +1,74 @@
+diff --git a/adb/Android.mk b/adb/Android.mk
+index 8f56d74..6cd26cb 100644
+--- a/adb/Android.mk
++++ b/adb/Android.mk
+@@ -315,8 +315,6 @@ LOCAL_SRC_FILES := \
+     services.cpp \
+     file_sync_service.cpp \
+     framebuffer_service.cpp \
+-    remount_service.cpp \
+-    set_verity_enable_state_service.cpp \
+     shell_service.cpp \
+     shell_service_protocol.cpp \
+ 
+@@ -330,7 +328,6 @@ LOCAL_CFLAGS := \
+ LOCAL_CFLAGS += -DALLOW_ADBD_NO_AUTH=$(if $(filter userdebug eng,$(TARGET_BUILD_VARIANT)),1,0)
+ 
+ ifneq (,$(filter userdebug eng,$(TARGET_BUILD_VARIANT)))
+-LOCAL_CFLAGS += -DALLOW_ADBD_DISABLE_VERITY=1
+ LOCAL_CFLAGS += -DALLOW_ADBD_ROOT=1
+ endif
+ 
+@@ -339,20 +336,14 @@ LOCAL_MODULE := adbd
+ LOCAL_FORCE_STATIC_EXECUTABLE := true
+ LOCAL_MODULE_PATH := $(TARGET_ROOT_OUT_SBIN)
+ LOCAL_UNSTRIPPED_PATH := $(TARGET_ROOT_OUT_SBIN_UNSTRIPPED)
+-LOCAL_C_INCLUDES += system/extras/ext4_utils
+ 
+ LOCAL_SANITIZE := $(adb_target_sanitize)
+ LOCAL_STATIC_LIBRARIES := \
+     libadbd \
+     libbase \
+-    libfs_mgr \
+-    libfec \
+-    libfec_rs \
+     libselinux \
+     liblog \
+     libmincrypt \
+-    libext4_utils_static \
+-    libsquashfs_utils \
+     libcutils \
+     libbase \
+     libcrypto_static \
+diff --git a/adb/services.cpp b/adb/services.cpp
+index 3b212e9..e6ff2c1 100644
+--- a/adb/services.cpp
++++ b/adb/services.cpp
+@@ -46,7 +46,6 @@
+ #include "adb_io.h"
+ #include "adb_utils.h"
+ #include "file_sync_service.h"
+-#include "remount_service.h"
+ #include "services.h"
+ #include "shell_service.h"
+ #include "sysdeps.h"
+@@ -321,8 +320,6 @@ int service_to_fd(const char* name, const atransport* transport) {
+         ret = StartSubprocess(name + 5, nullptr, SubprocessType::kRaw, SubprocessProtocol::kNone);
+     } else if(!strncmp(name, "sync:", 5)) {
+         ret = create_service_thread(file_sync_service, NULL);
+-    } else if(!strncmp(name, "remount:", 8)) {
+-        ret = create_service_thread(remount_service, NULL);
+     } else if(!strncmp(name, "reboot:", 7)) {
+         void* arg = strdup(name + 7);
+         if (arg == NULL) return -1;
+@@ -348,10 +345,6 @@ int service_to_fd(const char* name, const atransport* transport) {
+         ret = create_service_thread(restart_usb_service, NULL);
+     } else if (!strncmp(name, "reverse:", 8)) {
+         ret = reverse_service(name + 8);
+-    } else if(!strncmp(name, "disable-verity:", 15)) {
+-        ret = create_service_thread(set_verity_enabled_state_service, (void*)0);
+-    } else if(!strncmp(name, "enable-verity:", 15)) {
+-        ret = create_service_thread(set_verity_enabled_state_service, (void*)1);
+     } else if (!strcmp(name, "reconnect")) {
+         ret = create_service_thread(reconnect_service, const_cast<atransport*>(transport));
+ #endif

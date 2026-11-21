@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AOSP android-7.1.1_r58, each project pinned by adbd/pin_manifest.py to the commit its tag held: 
+     the projects an adbd build needs, and no more. -->
+<manifest>
+
+  <remote  name="aosp"
+           fetch="https://android.googlesource.com/" />
+  <default revision="android-7.1.1_r58"
+           remote="aosp"
+           sync-j="4" />
+
+  <project path="build" name="platform/build" revision="7217a469e631902034fb1a2f4d57a65475e8c4a2" groups="pdk,tradefed">
+    <copyfile src="core/root.mk" dest="Makefile" />
+  </project>
+  <project path="build/kati" name="platform/build/kati" revision="0d8f6ef0c3652de4a4b18dfa8f9b012781140ba4" groups="pdk,tradefed" />
+  <project path="build/blueprint" name="platform/build/blueprint" revision="3a89d1ce9fe7a5160ee87ee11f99edbf540020fc" groups="pdk,tradefed" />
+  <project path="build/soong" name="platform/build/soong" revision="ff019aa4cff6f8636102003ac14de5442ea6758f" groups="pdk,tradefed">
+    <linkfile src="root.bp" dest="Android.bp" />
+    <linkfile src="bootstrap.bash" dest="bootstrap.bash" />
+  </project>
+  <project path="bionic" name="platform/bionic" revision="10529af986a31e21f068cb66db609381f44ecf61" groups="pdk" />
+  <project path="bootable/recovery" name="platform/bootable/recovery" revision="8c515631874d78ca9d2c34ea12ab7ddd1665da0e" groups="pdk" />
+  <project path="system/core" name="platform/system/core" revision="2aca93e0f2c5183edef31574ec8e76ec856d3e48" groups="pdk" />
+  <project path="system/extras" name="platform/system/extras" revision="96c347a9b99d0c5a22d76a5661489a4b7623d183" groups="pdk" />
+  <project path="external/boringssl" name="platform/external/boringssl" revision="dcb58ba7f4a20449cf6556b6340c70e0ecbf7804" groups="pdk" />
+  <project path="external/libselinux" name="platform/external/libselinux" revision="9d7eba17309e2d8761354e054c8800cf34402549" groups="pdk" />
+  <project path="external/pcre" name="platform/external/pcre" revision="222bbf4b3fb8e13c21686803e47e31aa3e4ad130" groups="pdk" />
+  <project path="external/minijail" name="platform/external/minijail" revision="3213d0fcc6103e444a5ac051314eddacfab2490b" />
+  <project path="external/libcap" name="platform/external/libcap" revision="5fc5a50a942e6f863189b52d2a831730b36c3331" />
+  <project path="external/jemalloc" name="platform/external/jemalloc" revision="08795324eae5f68d211dc5483746af51203dc661" groups="pdk" />
+  <project path="external/safe-iop" name="platform/external/safe-iop" revision="cd76f998688d145235de78ecd5b340d0eac9239d" groups="pdk" />
+  <project path="external/zlib" name="platform/external/zlib" revision="cec8538e6162907d587c5229b81fc6a025cc1236" groups="pdk" />
+  <project path="external/libcxx" name="platform/external/libcxx" revision="d8170174bf66c98fca967b7133783c0c95292993" groups="pdk" />
+  <project path="external/llvm" name="platform/external/llvm" revision="f9d1195a27113f6dafba785611690175ad3914eb" groups="pdk" />
+  <project path="external/libcxxabi" name="platform/external/libcxxabi" revision="fb11cb31ea214386a681d2f28b126b310ac53657" groups="pdk" />
+  <project path="external/libunwind_llvm" name="platform/external/libunwind_llvm" revision="f171e7279d7fa8977bbe25e19019380ee493e885" />
+  <project path="external/compiler-rt" name="platform/external/compiler-rt" revision="fa6e8d21528c9d085d1565cef2cea204fe9d6a2d" groups="pdk" />
+  <project path="hardware/libhardware" name="platform/hardware/libhardware" revision="63c974bf14d7a5007f3678e192c18d5ca3ff812c" groups="pdk" />
+  <project path="prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.15-4.8" name="platform/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.15-4.8" revision="73ca99196723f810dad42390d154654354f57c16" groups="pdk,linux" />
+  <project path="prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9" name="platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9" revision="0390252b6bcc6217966ade31d07f8b12f6f78f89" groups="pdk,linux,arm" />
+  <project path="prebuilts/clang/host/linux-x86" name="platform/prebuilts/clang/host/linux-x86" revision="45562a53b2a5eb7c6e8f400413d19a12c660d7b1" groups="pdk" />
+  <project path="prebuilts/go/linux-x86" name="platform/prebuilts/go/linux-x86" revision="3b15975e1e4d97060c4f4fee2e14a2bc72707cc6" groups="linux,tradefed" />
+  <project path="prebuilts/ninja/linux-x86" name="platform/prebuilts/ninja/linux-x86" revision="08c87a043c925cf88a98d73a8f01a9e06fab7cb9" groups="linux,pdk,tradefed" />
+  <project path="prebuilts/python/linux-x86/2.7.5" name="platform/prebuilts/python/linux-x86/2.7.5" revision="74e4f93e81205ac85f74eaf5fd4c86515779aee1" groups="linux,pdk,pdk-cw-fs,pdk-fs" />
+  <project path="prebuilts/ndk" name="platform/prebuilts/ndk" revision="f7e665a1af37619e136cb2b998c076e5316fe937" groups="pdk" />
+</manifest>

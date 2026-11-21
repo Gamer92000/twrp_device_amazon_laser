@@ -1,0 +1,10 @@
+# The light ring says TWRP is up, as Brownie's recovery's does: once adbd is ready, init starts the script, and
+# starts it again if it ends. The build copies this directory into the ramdisk's root, and init imports this file as
+# the recovery's own, since ro.hardware is mt8512, which the stock U-Boot puts on the kernel's command line.
+# Stock's writes to mt_usb's cmode are left out: the recovery that ran on 2026-12-17 had none, and its USB came up.
+service laser-leds /sbin/sh /sbin/laser-leds.sh
+    disabled
+    seclabel u:r:recovery:s0
+
+on property:sys.usb.ffs.ready=1
+    start laser-leds
