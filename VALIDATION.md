@@ -455,6 +455,15 @@ to the Echo by hand.
   page set. Firebreak's restart of the Echo left no later log in
   `/cache/recovery`, so what TWRP did while the route ran is known only
   from the route's having finished.
+- **The rooted system's first boot left its ring in a dim teal.** Read over
+  adb half an hour into that boot: Fire OS's `uxeventd`, which turns
+  Alexa's events into ring animations, failed about every twenty seconds,
+  `AIPC can't Connect to Led Controller`, and init started it again; all
+  twenty-four LEDs stood at trigger `none`, colour 0, 242, 138 and
+  brightness 43, with the brightness PWM flat. No denial in the kernel's
+  log named it. A reboot from rooted Fire OS cleared it, by the owner's
+  account. Whether the earlier builds left the same is not known, since no
+  run looked at the ring in the rooted system.
 
 ## Not validated
 
