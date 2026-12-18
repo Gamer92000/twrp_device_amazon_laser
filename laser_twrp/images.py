@@ -6,9 +6,9 @@ import lzma
 import struct
 from pathlib import Path
 
+from laser_twrp import fstab, link
 from laser_twrp.cpio import read_cpio, write_cpio
 from laser_twrp.fit import Fit
-from laser_twrp.fstab import checked
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 # What the stock U-Boot reads of a boot partition, 0x6000 blocks of 512 bytes, into which the
@@ -62,7 +62,8 @@ def recovery(  # ruff: ignore[complex-structure]
     headers = {name: header for name, header, _ in entries}
     require(REQUIRED.issubset(headers), "Incomplete TWRP ramdisk")
     themed(entries)
-    checked(entries)
+    fstab.checked(entries)
+    link.checked(entries)
     changed = []
     for name, header, original_data in entries:
         data = original_data

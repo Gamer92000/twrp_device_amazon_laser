@@ -83,8 +83,10 @@ fallback.
 
 `build.sh` syncs `manifests/pinned.xml` and checks all 226 project revisions
 before building. It stages the root device-tree files at
-`device/amazon/laser`, extracts the stock kernel, and applies the headless
-graphics, host build and size patches. A hash-pinned Python 2.7.18 is built
+`device/amazon/laser`, extracts the stock kernel, applies the headless
+graphics, host build and size patches, and, since `BoardConfig.mk` builds
+an A/B recovery, the one that leaves out the boot HAL TWRP links then and
+does not call. A hash-pinned Python 2.7.18 is built
 locally for legacy Android build tools; the Python modules in this
 repository use Python 3. `JOBS` defaults to 4. Android's `OUT_DIR` can
 select a fresh output directory.
@@ -128,7 +130,10 @@ each signed FIT stream is unchanged. It requires the headless graphics
 library and rejects images larger than the 12 MiB the stock U-Boot reads,
 `12582912` bytes; Firebreak stops on the same size. It also resolves the
 ramdisk's fstab as TWRP does, for both slots, against the labels a Laser
-gives, and refuses a ramdisk whose fstab names one that is not there.
+gives, and refuses a ramdisk whose fstab names one that is not there. It
+also reads each executable's interpreter and follows the libraries it
+names, one after the other, and refuses a ramdisk that does not carry one
+of them: the linker would refuse to start it.
 
 Nothing is built on top of this recovery: Firebreak makes the recovery
 image itself at install time, from the archive below and the stock boot
@@ -213,14 +218,16 @@ to carry.
 
 - Root `*.mk`, `vendorsetup.sh` and `recovery/`: Android device tree.
 - `manifests/pinned.xml`: commit-pinned upstream source projects.
-- `patches/`: headless recovery, host build compatibility and size changes.
-- `laser_twrp/`: stock preparation, FIT/ramdisk packaging, the check of a
-  ramdisk's fstab, and the archives to publish.
+- `patches/`: headless recovery, host build compatibility, size changes,
+  and the boot HAL left out of the A/B build.
+- `laser_twrp/`: stock preparation, FIT/ramdisk packaging, the checks of a
+  ramdisk's fstab and of its executables' libraries, and the archives to
+  publish.
 - `adbd/`: the ADB daemon's pinned manifest, patch, source check and build
   script.
 - `licenses/`: the licence texts of what the archives to publish carry.
-- `tests/`: OTA extraction, firmware resolution, packaging, the fstab and
-  archive checks.
+- `tests/`: OTA extraction, firmware resolution, packaging, the fstab, the
+  executables' libraries and archive checks.
 
 Laser has no screen. Recovery provides an unauthenticated root USB ADB
 shell using configfs/FunctionFS, as Cannoli's does, and says on its light
@@ -246,6 +253,8 @@ started from, `system_a` or `system_b`; it can tell that slot since
 `BoardConfig.mk` builds it with `AB_OTA_UPDATER`. `laser_twrp.fstab`
 resolves the fstab of the ramdisk it is given, for both slots, against the
 labels one Laser gave, and both packers stop on one that does not resolve.
+`laser_twrp.link` does the same for the libraries the ramdisk's executables
+name.
 TWRP mounting anything by this fstab has run on no Laser.
 
 ```sh

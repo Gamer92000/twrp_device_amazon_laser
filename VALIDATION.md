@@ -316,65 +316,90 @@ entries unresolvable from both slots; this one resolves all four, `system`
 as `system_a` from slot A and as `system_b` from slot B, and names a label
 a slot lacks instead of taking the other slot's.
 
-Read in the pinned TWRP, `90e5d955`, and not run: with a system it can
-mount, TWRP mounts it read-only at `/s` to tell a system-root image from
-another, and unmounts it; it unmounts system and data again once it has
-listed the partitions, and mounts nothing for its settings, since no
-partition here is a storage; and the `system_readonly` page it then shows,
-"Keep System Read only?", acts only on a button. It also links
-`by-name/system` to the slot's label: Firebreak's listing of by-name
-takes it as one more name and asks nothing of it.
+Read in the pinned TWRP, `90e5d955`, and not run: with partitions it can
+mount, TWRP mounts the system read-only at `/s` to tell a system-root
+image from another, and unmounts it. It mounts `/cache` read-write, makes
+`/cache/recovery` where that is missing, and leaves `/cache` mounted. It
+mounts `/persist` read-write and unmounts it, and writes nothing there:
+the time fix-up it means to run on it is Qualcomm's, and is not in this
+build. It does not mount `/data` at all, this build having no crypto and
+no partition here being a storage or a settings partition, and so it
+mounts none for its settings. The `system_readonly` page it shows, "Keep
+System Read only?", acts only on a button. As the fstab names no `/misc`,
+it does not clear the `boot-recovery` trigger at a reboot it orders
+itself, as Firebreak's needs. It also links `by-name/system` to the slot's
+label: Firebreak's listing of by-name takes it as one more name and asks
+nothing of it.
 
 ## The build of 2026-12-18, with the fstab fixed
 
+**The first build of the day could not have started, which a review of it
+found before any left this computer.** Built as above, `sbin/recovery`
+needed `android.hardware.boot@1.0.so`, which TWRP's makefile links for an
+A/B build and none of its code that names a slot calls, and `sbin/bootctl`
+needed it too. That library needs `libhidlbase.so`,
+`libhidltransport.so` and `libhwbinder.so`, which the ramdisk did not
+carry: the build made all three and put them under `system/lib`, and
+nothing copied them in. The linker loads a binary's every needed library
+before it runs, so it would have refused the recovery. The checks made
+until then had read strings in the binary, not the libraries it names.
+Now `patches/without-boot-hal.patch` leaves that library and `bootctl`
+out, and `laser_twrp.link` reads each executable's interpreter and the
+libraries it names, one after the other, and refuses a ramdisk that does
+not carry one of them; both packers call it. It passes on the ramdisk of
+2026-12-17, whose 32 executables all link, names nine chains on the first
+build's, and passes on this one.
+
 `build.sh` ran from a fresh output directory against the same 226 pinned
-projects, every revision checked again: 1 min 38 s of make with 24 jobs. Its
+projects, every revision checked again: 1 min 23 s of make with 24 jobs. Its
 first run stopped in `repo sync`: the checkout of this repository under
 `.repo/manifests` stood on `f152709`, this repository's commit before it
 was amended into `4999066`, and repo could not rebase a commit that has no
 parent. It was put on `origin/main` by hand; `manifests/pinned.xml` is the
 same in both.
 
-- `ramdisk-recovery.img` is 8331398 bytes gzipped, 18564864 uncompressed,
-  443 entries, and names `firebreak` on `buildhost`. `sbin/recovery` names
+- `ramdisk-recovery.img` is 8286844 bytes gzipped, 18442496 uncompressed,
+  441 entries, and names `firebreak` on `buildhost`. `sbin/recovery` names
   TWRP 3.7.0_9-0, carries `AB_OTA_UPDATER := true` and no longer `Boot
-  slot feature not present`; `libminuitwrp.so` is 244740 bytes, the headless
-  build; `etc/recovery.fstab` in it is this tree's.
-- Against the ramdisk of 2026-12-17, six entries are added and none is
-  gone, all under `AB_OTA_UPDATER`: `sbin/android.hardware.boot@1.0.so`,
-  97052 bytes, with `sbin/libhardware.so`, 15936, which `recovery` now
-  links (`Android.mk`); `sbin/bootctl`, 24936, which the prebuilts
-  relink (`prebuilt/Android.mk`);
+  slot feature not present`, and needs one library more than that of
+  2026-12-17 did, `libhardware.so`, whose own needs that ramdisk already
+  carried. `libminuitwrp.so` is 244740 bytes, the headless build;
+  `etc/recovery.fstab` in it is this tree's.
+- Against the ramdisk of 2026-12-17, four entries are added and none is
+  gone, all under `AB_OTA_UPDATER`: `sbin/libhardware.so`, 15936 bytes,
+  which `recovery` now links (`Android.mk`);
   `etc/update_engine/update-payload-key.pub.pem`, 451, made from the
-  build's default key (`build/make/core/Makefile`); and the empty directory
-  `postinstall`.
+  build's default key (`build/make/core/Makefile`); and the empty
+  directories `etc/update_engine` and `postinstall`.
 - Of the 436 entries the two share, 388 keep their size. `etc/recovery.fstab`
   is 1254 bytes for 850; `prop.default` gains `ro.build.ab_update=true` and
   the build stamps; `file_contexts` differs in its three `#line` paths
   alone, the output directory's; `sbin/libaosprecovery.so` is 4188 bytes
-  longer and `sbin/recovery` 280 shorter with the flag; `init` is 60 bytes
+  longer and `sbin/recovery` 312 shorter with the flag; `init` is 60 bytes
   shorter and the two file lists differ; 40 other binaries differ by 4 to
   96 bytes, which was not traced.
-- `laser_twrp.pack` passes the fstab check on this ramdisk, and over the
-  stock `boot.img` gives `boot_b.img`, 12124160 bytes, 458752 under the 12
-  MiB, where the build of 2026-12-17 gave 12087296 bytes, 495616 under. Its
-  ramdisk is 4987161 bytes, 4949592 before. The twenty signed streams are
-  stock's. A second pack gives the same image and the same archive, byte
-  for byte. Firebreak's own packer was not run on it.
+- `laser_twrp.pack` passes the fstab check and the link check on this
+  ramdisk, and over the stock `boot.img` gives `boot_b.img`, 12091392
+  bytes, 491520 under the 12 MiB, where the build of 2026-12-17 gave
+  12087296 bytes, 495616 under. Its ramdisk is 4955935 bytes, 4949592
+  before. The twenty signed streams are stock's. A second pack gives the
+  same image and the same archive, byte for byte. Firebreak's own packer
+  was not run on it.
 
 | Archive | Size | SHA-256 |
 | --- | --- | --- |
-| `twrp-laser-3.7.0_9-0-2026-12-18.zip` | 8437761 | `61298e82a867a4cf7d50ecb8edca3456d4d8047e16067ae0faa85b681c4d612d` |
+| `twrp-laser-3.7.0_9-0-2026-12-18.zip` | 8394223 | `1a2d73f3cbf32bb9312e418b60cad65edc7bf149a8782ea8d981ab7f1d9f19aa` |
 
 `laser_twrp.prebuilt` makes it, and it is neither pinned nor published.
-`python3 -m pytest` passes (90 tests, all fixture-based).
+`python3 -m pytest` passes (99 tests, all fixture-based).
 
 ## Not validated
 
 Not yet run on a Laser: the recovery built on 2026-12-18, with the fstab
-this tree has now, so TWRP mounting system, data, cache and persist by it,
-the slot it names as system, and each behaviour above that was read in its
-source rather than watched; whether `androidboot.slot_suffix` is on the
+this tree has now: TWRP mounting the system, cache and persist by it at
+start and data on request, the slot it names as system, and each behaviour
+above that was read in its source rather than watched; whether
+`androidboot.slot_suffix` is on the
 command line of a `boot-recovery` boot; and Firebreak's route from that
 recovery. Nor, from the releases: the recovery started by the
 **stock** U-Boot's recovery path, as it would be on a unit never rooted,

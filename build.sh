@@ -15,7 +15,7 @@ if [ "$(git -C "$TWRP_TREE/.repo/manifests" rev-parse --is-shallow-repository)" 
 fi
 (cd "$TWRP_TREE" && repo sync -c -j"$JOBS")
 python3 "$ROOT/verify_sources.py" "$TWRP_TREE"
-for mapping in 'build/make:build-make.patch' 'build/soong:build-soong.patch' 'bootable/recovery:headless.patch' 'build/make:without-charger.patch' 'bootable/recovery:without-keymaster.patch'; do
+for mapping in 'build/make:build-make.patch' 'build/soong:build-soong.patch' 'bootable/recovery:headless.patch' 'build/make:without-charger.patch' 'bootable/recovery:without-keymaster.patch' 'bootable/recovery:without-boot-hal.patch'; do
  target=${mapping%:*};patch=${mapping#*:}
  # A rerun finds it applied; that check passes silently, where a failed forward check would print an error first.
  if ! git -C "$TWRP_TREE/$target" apply --reverse --check "$ROOT/patches/$patch" 2>/dev/null; then

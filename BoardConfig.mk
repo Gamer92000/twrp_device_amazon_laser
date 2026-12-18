@@ -36,7 +36,10 @@ BOARD_BUILD_SYSTEM_ROOT_IMAGE := true
 # Laser is A/B: its labels are system_a and system_b, with no plain system, and the
 # fstab's slotselect has TWRP append the suffix of the slot it started from. TWRP reads
 # that suffix, androidboot.slot_suffix on the kernel's command line, only as an A/B
-# build: without this it names _b from whichever slot it started.
+# build: without this it names _b from whichever slot it started. An A/B build of TWRP
+# also links android.hardware.boot@1.0, which none of its code for a slot calls and
+# whose libraries this tree does not carry: patches/without-boot-hal.patch leaves it
+# and bootctl out, which depends on them too.
 AB_OTA_UPDATER := true
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_RECOVERY_DEVICE_DIRS := $(DEVICE_PATH)
