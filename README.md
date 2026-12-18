@@ -19,8 +19,10 @@ Firebreak's route and from a computer's cache: the recovery started there
 and took adb. The recovery of 2026-12-17, with the light ring's script in
 it, started on the same Laser in a second run, and its ring lit. Its fstab
 named partitions a Laser does not give, which its tester reported as
-issue #1. The recovery a build gives now has that fixed, and **it has run
-on no Laser** ([VALIDATION.md](VALIDATION.md)).
+issue #1. The recovery a build gives now has that fixed, and **ran on the
+same Laser on 2026-12-18**, by Firebreak's route to its end: at its start
+it mounted the system of slot B, data, cache and persist by that fstab
+([VALIDATION.md](VALIDATION.md)).
 
 ## Supported device
 
@@ -249,13 +251,19 @@ under the controller's own by-name directory,
 the recovery of 2026-12-17 showing 0 MB for system, data, cache and
 persist on a Laser.
 `system` carries `slotselect`, so TWRP mounts the system of the slot it
-started from, `system_a` or `system_b`; it can tell that slot since
-`BoardConfig.mk` builds it with `AB_OTA_UPDATER`. `laser_twrp.fstab`
+started from, `system_a` or `system_b`: `BoardConfig.mk` builds it with
+`AB_OTA_UPDATER`, without which TWRP names `_b` from whichever slot it
+starts, and a Laser's recovery boot passes the slot to the kernel as
+`androidboot.slot_suffix`, as the run of 2026-12-18 showed.
+`laser_twrp.fstab`
 resolves the fstab of the ramdisk it is given, for both slots, against the
 labels one Laser gave, and both packers stop on one that does not resolve.
 `laser_twrp.link` does the same for the libraries the ramdisk's executables
 name.
-TWRP mounting anything by this fstab has run on no Laser.
+By this fstab the recovery of 2026-12-18 mounted, on the one Laser to run
+it, the system of slot B read-only, data, cache and persist at its start,
+and read each one's size; none of TWRP's own commands on them has run on
+one.
 
 ```sh
 uv run --with pytest python -m pytest -q

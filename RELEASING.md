@@ -59,7 +59,9 @@ a maintainer's own build of it stays a local build output.
    the release notes that nobody has. The archive of 2026-12-16 started on
    one Laser on 2026-12-17, by Firebreak's route; the archive of
    2026-12-17, with the light ring's script, started on the same Laser in
-   a second run, and its ring lit.
+   a second run, and its ring lit; and the archive of 2026-12-18, with the
+   fstab fixed, ran on the same Laser on 2026-12-18 by Firebreak's route to
+   its end, mounting the system, data, cache and persist by that fstab.
 3. `python3 -m laser_twrp.prebuilt --ramdisk ... --graphics ... --output
    work/prebuilt`. It prints the archive's name, size and SHA-256. The same
    inputs give the same archive, so the numbers can be reproduced.

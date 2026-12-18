@@ -1,9 +1,10 @@
 # Validation
 
 The claims below are scoped tightly to what was actually checked. All but
-the last seven sections were made on a computer; three of those record what
-one Echo showed, on 2026-12-17: the run Firebreak's route made, the light
-ring as read over adb, and a second run.
+the last eight sections were made on a computer; four of those record what
+one Echo showed. Three are of 2026-12-17: the run Firebreak's route made,
+the light ring as read over adb, and a second run. The fourth is of
+2026-12-18: the same Echo running the build with the fstab fixed.
 
 ## Firmware identity (2026-11-21)
 
@@ -383,8 +384,12 @@ same in both.
   bytes, 491520 under the 12 MiB, where the build of 2026-12-17 gave
   12087296 bytes, 495616 under. Its ramdisk is 4955935 bytes, 4949592
   before. The twenty signed streams are stock's. A second pack gives the
-  same image and the same archive, byte for byte. Firebreak's own packer
-  was not run on it.
+  same image and the same archive, byte for byte. Firebreak's own packer,
+  run on it too without a device, takes the same 12091392 bytes and gives
+  another image, `d48b02cd…b08609`, since it changes a ramdisk's USB files
+  as it does for every build. Its executables link there as well, with the
+  one library it leaves out, the ubsan runtime, which nothing that runs
+  names. That is the image that ran, in the next section.
 
 | Archive | Size | SHA-256 |
 | --- | --- | --- |
@@ -393,18 +398,73 @@ same in both.
 `laser_twrp.prebuilt` makes it, and it is neither pinned nor published.
 `python3 -m pytest` passes (99 tests, all fixture-based).
 
+## The build of 2026-12-18 on a Laser (2026-12-18)
+
+Firebreak's `unlock --device laser` ran from end to end on the Echo of the
+runs above, with the archive of this build, which Firebreak took from a
+computer's cache: no release holds it yet. The run was to stop in TWRP, at
+Firebreak's question before slot A is written, and went past that to its
+end, so it is recorded as it ran. No serial is recorded. Everything below
+was read afterwards over the rooted system's adb, and nothing was written
+to the Echo by hand.
+
+- **The recovery that ran is this build.** The first 12091392 bytes of
+  `boot_b` hash to `d48b02cd…b08609`, the image Firebreak's own packer
+  makes from this archive, and the rest of the partition is zeros. TWRP's
+  log names the build: `ro.build.date=Fri Dec 18 09:30:23 PM CET 2026` and
+  `eng.firebr.20261218.213031`.
+- **Firebreak's route ran from it to its end.** The recovery answered adb
+  inside Firebreak's wait, the run went on from the backup of 2026-12-17,
+  and the Echo came up in rooted Fire OS 8349 in slot A: `misc` selects
+  slot A with no trigger, and the system answers adb as root.
+- **By this fstab TWRP mounted every partition in it at its start.** TWRP
+  copies its log, gzipped, to `/cache/recovery/log.gz` in its fourth
+  second, with its fstab beside it. That log says what issue #1 found
+  missing, where the recovery of 2026-12-17 showed 0 MB:
+
+  ```
+  I:AB_OTA_UPDATER := true
+  I:Setting active slot B
+  I:SAR-DETECT: SAR System detected
+  I:Processing '/system'
+  I:Processing '/data'
+  I:Processing '/cache'
+  I:Processing '/persist'
+  I:mount -o bind '/data/media' '/sdcard' process ended with RC=0
+  ...
+  Partition Logs:
+  /system_root | /dev/block/platform/11230000.mmc/by-name/system_b | Size: 952MB Used: 289MB Free: 662MB Backup Size: 289MB
+     Flags: Can_Be_Mounted Can_Be_Wiped Can_Be_Backed_Up Wipe_Available_in_GUI IsPresent SlotSelect Mount_Read_Only
+  /data | /dev/block/platform/11230000.mmc/by-name/userdata | Size: 4966MB Used: 111MB Free: 4808MB Backup Size: 111MB
+  /cache | /dev/block/platform/11230000.mmc/by-name/cache | Size: 27MB Used: 0MB Free: 27MB Backup Size: 0MB
+  /persist | /dev/block/platform/11230000.mmc/by-name/persist | Size: 11MB Used: 0MB Free: 11MB Backup Size: 0MB
+  ```
+
+  Each size there is read with `statfs` after a mount that succeeded
+  (`TWPartition::Update_Size`), so system, data, cache and persist were
+  each mounted through the controller's by-name directory: the system of
+  slot B read-only at `/system_root`, for the SAR detection, and data for
+  its media folder, with `/sdcard` bound to it.
+- **The slot is on the command line of a recovery boot.** The same log's
+  startup commands carry `ro.boot.slot_suffix=_b`, which init sets from
+  `androidboot.slot_suffix` on the kernel's command line, and TWRP set
+  slot B from it. So `slotselect` names `system_b` here because the Echo
+  started from slot B, not because `_b` is TWRP's fallback, as it was in
+  the build of 2026-12-17.
+- The log ends in TWRP's fourth second, with its theme loaded and its main
+  page set. Firebreak's restart of the Echo left no later log in
+  `/cache/recovery`, so what TWRP did while the route ran is known only
+  from the route's having finished.
+
 ## Not validated
 
-Not yet run on a Laser: the recovery built on 2026-12-18, with the fstab
-this tree has now: TWRP mounting the system, cache and persist by it at
-start and data on request, the slot it names as system, and each behaviour
-above that was read in its source rather than watched; whether
-`androidboot.slot_suffix` is on the
-command line of a `boot-recovery` boot; and Firebreak's route from that
-recovery. Nor, from the releases: the recovery started by the
-**stock** U-Boot's recovery path, as it would be on a unit never rooted,
-since the one Laser that ran it had the bundle's rooted bootloader in its
-active slot; a second
+Not yet run on a Laser: any of TWRP's own commands on these partitions, a
+mount of data on request, a backup, a restore or a wipe, since Firebreak's
+route sends none and the run above sent none; and what TWRP did after its
+fourth second, of which it left no log. Nor, from the releases: the
+recovery started by the **stock** U-Boot's recovery path, as it would be on
+a unit never rooted, since the one Laser that ran each build has the
+bundle's rooted bootloader in its active slot; a second
 Laser; a cold start and a reboot of that Echo in the rooted system;
 Firebreak's `stock` and its `--overlay`; and the recovery's generic wipe,
 format, GUI, encryption and ZIP installation. Until each has run, treat a
