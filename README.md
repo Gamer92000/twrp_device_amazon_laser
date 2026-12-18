@@ -28,7 +28,7 @@ it mounted the system of slot B, data, cache and persist by that fstab
 
 | Device | Codename | Stock build | Installation |
 | --- | --- | --- | --- |
-| Amazon Echo (4th Generation) | laser | NS6575/8349 | [recovery-2026-12-17][release]; [Firebreak guide][install] |
+| Amazon Echo (4th Generation) | laser | NS6575/8349 | [recovery-2026-12-18][release]; [Firebreak guide][install] |
 
 The root device-tree layout follows
 [R0rt1z2's Echo recovery trees][example]. `AndroidProducts.mk`,
@@ -280,7 +280,7 @@ image, private key or synced Android source tree is committed.
 [firmware]: https://ftvdb.com/echo/firmware/com.amazon.laser.android.os/de6d85aee9055e1f5192ee186d11648c-13323246980-fire-os-6-5-7-5-ns6575-8349-2026-10-27/
 
 [install]: https://github.com/Gamer92000/gamer-firebreak/blob/main/docs/laser.md
-[release]: https://github.com/Gamer92000/twrp_device_amazon_laser/releases/tag/recovery-2026-12-17
+[release]: https://github.com/Gamer92000/twrp_device_amazon_laser/releases/tag/recovery-2026-12-18
 [cannoli]: https://github.com/Gamer92000/twrp_device_amazon_cannoli
 [brownie]: https://github.com/Gamer92000/twrp_device_amazon_brownie
 

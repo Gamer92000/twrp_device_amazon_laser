@@ -395,14 +395,17 @@ same in both.
 | --- | --- | --- |
 | `twrp-laser-3.7.0_9-0-2026-12-18.zip` | 8394223 | `1a2d73f3cbf32bb9312e418b60cad65edc7bf149a8782ea8d981ab7f1d9f19aa` |
 
-`laser_twrp.prebuilt` makes it, and it is neither pinned nor published.
+`laser_twrp.prebuilt` makes it. It is published, as `recovery-2026-12-18`,
+with the daemon and the tool of `recovery-2026-12-17`; its files were
+fetched again from their URLs and hashed to the values above.
 `python3 -m pytest` passes (99 tests, all fixture-based).
 
 ## The build of 2026-12-18 on a Laser (2026-12-18)
 
 Firebreak's `unlock --device laser` ran from end to end on the Echo of the
 runs above, with the archive of this build, which Firebreak took from a
-computer's cache: no release holds it yet. The run was to stop in TWRP, at
+computer's cache, as the run came before `recovery-2026-12-18` was
+published. The run was to stop in TWRP, at
 Firebreak's question before slot A is written, and went past that to its
 end, so it is recorded as it ran. No serial is recorded. Everything below
 was read afterwards over the rooted system's adb, and nothing was written

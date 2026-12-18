@@ -28,9 +28,10 @@ memory. The recovery archive pinned in Firebreak is a later build, that of
 Laser in a second run that day, and its ring lit, and a third run, from
 the TWRP it left, wrote the rooted image from under it, by the tester's
 account; the other two were built on
-2026-12-16. None is
-published: Firebreak's Laser guide says how a run takes
-them from a computer's cache until it is. The daemon and the policy tool are the
+2026-12-16. The release of 2026-12-18 holds the build of that day, with the
+fstab fixed, which ran on the same Laser from end to end; `VALIDATION.md`
+has it. Both releases are published: before one exists, Firebreak's Laser
+guide says how a run takes its files from a computer's cache. The daemon and the policy tool are the
 artifacts [Cannoli's tree][cannoli] publishes, from the same sources and the
 same scripts, packed again here as Laser's: Firebreak's Laser route
 downloads all three from this repository's release, and nothing from
@@ -175,4 +176,8 @@ The first release is `recovery-2026-12-17`, published on 2026-12-17: the
 archive of that day with the other two artifacts. Firebreak's route ran on
 one Laser on 2026-12-17 with those two and the recovery archive of
 2026-12-16, and the archive of 2026-12-17 started on the same Laser in a
-second run. No XDA thread is claimed.
+second run. The second is `recovery-2026-12-18`, published on 2026-12-18:
+the archive of that day, with the fstab fixed, with the same two artifacts.
+It ran on the same Laser from end to end before the release, and its three
+files were fetched again from their URLs and hashed to their pins. No XDA
+thread is claimed.
