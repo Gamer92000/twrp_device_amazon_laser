@@ -16,9 +16,11 @@ device tree that boots. Its scripts are the ones that build Cannoli's
 recovery. **The adb daemon, the policy tool and a recovery built from this
 tree on 2026-12-16 have each run on one Laser**, on 2026-12-17, by
 Firebreak's route and from a computer's cache: the recovery started there
-and took adb. The recovery a build gives now is one of 2026-12-17, with
-the light ring's script in it; it started on the same Laser in a second
-run, and its ring lit ([VALIDATION.md](VALIDATION.md)).
+and took adb. The recovery of 2026-12-17, with the light ring's script in
+it, started on the same Laser in a second run, and its ring lit. Its fstab
+named partitions a Laser does not give, which its tester reported as
+issue #1. The recovery a build gives now has that fixed, and **it has run
+on no Laser** ([VALIDATION.md](VALIDATION.md)).
 
 ## Supported device
 
@@ -124,7 +126,9 @@ artifact hashes. The recovery takes no serial: its USB gadget reports
 every unit. Packaging retains the stock kernel/device tree and checks that
 each signed FIT stream is unchanged. It requires the headless graphics
 library and rejects images larger than the 12 MiB the stock U-Boot reads,
-`12582912` bytes; Firebreak stops on the same size.
+`12582912` bytes; Firebreak stops on the same size. It also resolves the
+ramdisk's fstab as TWRP does, for both slots, against the labels a Laser
+gives, and refuses a ramdisk whose fstab names one that is not there.
 
 Nothing is built on top of this recovery: Firebreak makes the recovery
 image itself at install time, from the archive below and the stock boot
@@ -150,8 +154,9 @@ python3 -m laser_twrp.prebuilt \
 Use a new output directory. It writes `twrp-laser-<version>-<date>.zip`
 with those two files and a `recovery.json` that names the TWRP version, the
 build date and each file's size and SHA-256, and `SHA256SUMS` beside it. The
-same inputs give the same archive byte for byte. It prints the name, size
-and SHA-256 to pin in Firebreak, which packs the recovery from it and the
+same inputs give the same archive byte for byte. It makes the same checks
+on the ramdisk as `pack` does. It prints the name, size and
+SHA-256 to pin in Firebreak, which packs the recovery from it and the
 stock boot image at install time. [RELEASING.md](RELEASING.md) has the
 procedure.
 
@@ -209,13 +214,13 @@ to carry.
 - Root `*.mk`, `vendorsetup.sh` and `recovery/`: Android device tree.
 - `manifests/pinned.xml`: commit-pinned upstream source projects.
 - `patches/`: headless recovery, host build compatibility and size changes.
-- `laser_twrp/`: stock preparation, FIT/ramdisk packaging and the archives
-  to publish.
+- `laser_twrp/`: stock preparation, FIT/ramdisk packaging, the check of a
+  ramdisk's fstab, and the archives to publish.
 - `adbd/`: the ADB daemon's pinned manifest, patch, source check and build
   script.
 - `licenses/`: the licence texts of what the archives to publish carry.
-- `tests/`: OTA extraction, firmware resolution, packaging and archive
-  checks.
+- `tests/`: OTA extraction, firmware resolution, packaging, the fstab and
+  archive checks.
 
 Laser has no screen. Recovery provides an unauthenticated root USB ADB
 shell using configfs/FunctionFS, as Cannoli's does, and says on its light
@@ -229,6 +234,19 @@ on the one Laser to run it, on 2026-12-17. Generic TWRP wipe,
 format, GUI, encryption and ZIP installation are not validated for its
 eMMC layout. Use the [Firebreak Laser route][install] for installation and
 restoration.
+
+The fstab, `recovery/root/etc/recovery.fstab`, names Laser's partitions
+under the controller's own by-name directory,
+`/dev/block/platform/11230000.mmc/by-name/`. Stock's fstabs write
+`bootdevice` there, an alias nothing in this ramdisk makes, which left
+the recovery of 2026-12-17 showing 0 MB for system, data, cache and
+persist on a Laser.
+`system` carries `slotselect`, so TWRP mounts the system of the slot it
+started from, `system_a` or `system_b`; it can tell that slot since
+`BoardConfig.mk` builds it with `AB_OTA_UPDATER`. `laser_twrp.fstab`
+resolves the fstab of the ramdisk it is given, for both slots, against the
+labels one Laser gave, and both packers stop on one that does not resolve.
+TWRP mounting anything by this fstab has run on no Laser.
 
 ```sh
 uv run --with pytest python -m pytest -q

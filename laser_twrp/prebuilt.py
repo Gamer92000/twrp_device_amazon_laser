@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path
 
 from laser_twrp.cpio import read_cpio
+from laser_twrp.fstab import checked
 from laser_twrp.images import HEADLESS, REQUIRED, themed
 
 BUILD = "NS6575/8349"
@@ -28,6 +29,7 @@ def prebuilt(ramdisk: Path, graphics: Path, output: Path) -> dict:
         REQUIRED.issubset({name for name, _, _ in entries}), "Incomplete TWRP ramdisk"
     )
     themed(entries)
+    checked(entries)
     library = graphics.read_bytes()
     require(HEADLESS in library, "Build the headless TWRP graphics library")
     props = dict(

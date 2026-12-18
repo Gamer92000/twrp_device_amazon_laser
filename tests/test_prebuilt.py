@@ -2,6 +2,7 @@ import gzip
 import hashlib
 import json
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -10,7 +11,16 @@ from laser_twrp.prebuilt import prebuilt
 
 HEADER = b"070701" + b"0" * 104
 NAME = "twrp-laser-3.7.0_9-0-2026-11-30.zip"
+FSTAB = "etc/recovery.fstab"
+TREE = (
+    Path(__file__).resolve().parents[1] / "recovery/root/etc/recovery.fstab"
+).read_bytes()
+STOCK = b"/system ext4 /dev/block/platform/bootdevice/by-name/system flags=backup=1\n"
 ENTRIES = [
+    (
+        FSTAB,
+        b"/data ext4 /dev/block/platform/11230000.mmc/by-name/userdata flags=backup=1\n",
+    ),
     ("init.recovery.mt8512.rc", b""),
     ("init.recovery.usb.rc", b"on init\n"),
     ("prop.default", b"ro.product.device=laser\nro.build.date.utc=1796035174\n"),
@@ -91,6 +101,9 @@ def test_prebuilt_is_reproducible_and_names_what_is_in_it(tmp_path):
         (ramdisk({"prop.default": b"ro.product.device=laser\n"}), "no build date"),
         (gzip.compress(b"not a cpio archive", mtime=0), "newc archive"),
         (b"\x1f\x8b" + b"\x00" * 32, "compression method"),
+        (ramdisk({FSTAB: STOCK}), "Laser does not give"),
+        (ramdisk({FSTAB: TREE}), "AB_OTA_UPDATER"),
+        (ramdisk(drop=(FSTAB,)), "no fstab"),
     ],
     ids=[
         "missing-entry",
@@ -100,6 +113,9 @@ def test_prebuilt_is_reproducible_and_names_what_is_in_it(tmp_path):
         "no-date",
         "not-cpio",
         "bad-gzip",
+        "stock-fstab",
+        "slot-without-the-a-b-build",
+        "no-fstab",
     ],
 )
 def test_prebuilt_refuses_a_ramdisk_it_cannot_describe(tmp_path, ramdisk_bytes, said):

@@ -33,6 +33,11 @@ BOARD_RECOVERYIMAGE_PARTITION_SIZE := 16777216
 
 RECOVERY_VARIANT := twrp
 BOARD_BUILD_SYSTEM_ROOT_IMAGE := true
+# Laser is A/B: its labels are system_a and system_b, with no plain system, and the
+# fstab's slotselect has TWRP append the suffix of the slot it started from. TWRP reads
+# that suffix, androidboot.slot_suffix on the kernel's command line, only as an A/B
+# build: without this it names _b from whichever slot it started.
+AB_OTA_UPDATER := true
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_RECOVERY_DEVICE_DIRS := $(DEVICE_PATH)
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/etc/recovery.fstab

@@ -1,11 +1,15 @@
-# Laser eMMC/ext4 mounts. Paths confirmed from the stock recovery
-# ramdisk's fstab.mt8512 and its own etc/recovery.fstab (both extracted
-# from the real boot FIT): laser has no ubifs/NAND targets - system, data,
-# cache and persist are all ext4 on eMMC. By-name paths (matching
-# fstab.mt8512) are used here instead of the stock recovery.fstab's
-# hardcoded /dev/block/mmcblk0p15 / mmcblk0p17, since partition numbering
-# is not guaranteed stable across hardware revisions.
-/system  ext4  /dev/block/platform/bootdevice/by-name/system  flags=display="System";backup=1
-/data    ext4  /dev/block/platform/bootdevice/by-name/userdata flags=display="Data";backup=1
-/cache   ext4  /dev/block/platform/bootdevice/by-name/cache   flags=display="Cache";backup=1
-/persist ext4  /dev/block/platform/bootdevice/by-name/persist flags=display="Persist";backup=1
+# Laser eMMC/ext4 mounts. laser has no ubifs/NAND targets: system, data, cache and
+# persist are all ext4 on eMMC, as the stock recovery ramdisk's own fstabs say. The
+# devices are named by label and not as /dev/block/mmcblk0pN, since partition numbering
+# is not guaranteed stable across hardware revisions. The by-name directory is the one
+# a Laser's kernel gives, the MT8512's first MMC host: read on 2026-11-26, and named
+# again by the unit that reported issue #1. Stock's fstabs write
+# /dev/block/platform/bootdevice/ there, an alias nothing in this ramdisk makes, and
+# name system without a slot, where the labels are system_a and system_b. slotselect
+# has TWRP append the suffix of the slot it started from, which it reads only as built
+# with AB_OTA_UPDATER (BoardConfig.mk). laser_twrp.fstab resolves this file as TWRP
+# does, at every pack.
+/system  ext4  /dev/block/platform/11230000.mmc/by-name/system    flags=display="System";backup=1;slotselect
+/data    ext4  /dev/block/platform/11230000.mmc/by-name/userdata flags=display="Data";backup=1
+/cache   ext4  /dev/block/platform/11230000.mmc/by-name/cache    flags=display="Cache";backup=1
+/persist ext4  /dev/block/platform/11230000.mmc/by-name/persist  flags=display="Persist";backup=1
